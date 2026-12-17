@@ -1,0 +1,24 @@
+Route 1: equilibrium (no energy input).  N ~ sqrt(K c / a_w)
+  dlnN/dln c = +1/2,  dlnN/dln a_w = -1/2
+  T=25C dH=6.9 kJ: +10 K changes N by x1.05
+  T=25C dH=13.5 kJ: +10 K changes N by x1.10
+  T=100C dH=6.9 kJ: +10 K changes N by x1.03
+  T=100C dH=13.5 kJ: +10 K changes N by x1.06
+  water activity needed for N at c = 3 M (dissolved) and 20 M (dry film), 25 C and 130 C:
+   N=  5: T25 c3: 4e-04, T25 c20: 3e-03, T130 c3: 2e-03, T130 c20: 1e-02
+   N= 10: T25 c3: 8e-05, T25 c20: 6e-04, T130 c3: 3e-04, T130 c20: 2e-03
+   N= 20: T25 c3: 2e-05, T25 c20: 1e-04, T130 c3: 8e-05, T130 c20: 5e-04
+   N= 50: T25 c3: 3e-06, T25 c20: 2e-05, T130 c3: 1e-05, T130 c20: 8e-05
+  in liquid water (a_w=1), c=3 M, 25 C: Xn = 1.0075
+
+Route 2: driven growth (activated monomers).  N ~ sqrt(g / k_h)
+  T=25C, g fixed: +10 K changes N by x0.50
+  T=100C, g fixed: +10 K changes N by x0.64
+  growth rate g needed (residues per chain per time) so that scission does not cap N:
+   N= 10: 0C: 1 per 9.99e+04 d, 25C: 1 per 2.34e+03 d, 60C: 1 per 31.5 d, 100C: 1 per 889 min
+   N= 50: 0C: 1 per 3.67e+03 d, 25C: 1 per 86 d, 60C: 1 per 1.16 d, 100C: 1 per 32.6 min
+   N=100: 0C: 1 per 908 d, 25C: 1 per 21.3 d, 60C: 1 per 413 min, 100C: 1 per 8.08 min
+   N=300: 0C: 1 per 100 d, 25C: 1 per 2.35 d, 60C: 1 per 45.6 min, 100C: 1 per 0.892 min
+
+One-shot activation (all activator added once, no retention): Xn ~ 0.72 sqrt(theta), theta = k_a c0 / k_w
+  -> theta needed ~ 1.9 N^2;  with k_a/k_w ~ 200-450 /M (fitted, Glu/CDI, see compare_experiments D) N=10 needs c0 ~ 0.4-1 M

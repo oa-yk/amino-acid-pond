@@ -1,0 +1,47 @@
+=== A. Rodriguez-Garcia 2015: Gly, pH 9.8, NaCl, 130 C, one 15 h dry step ===
+observed: ~50% of Gly in soluble oligomers, soluble up to Gly12, >20-mers in precipitate
+c=   5M a_w=2e-03 pHx1 dH= 6.9: after 15h p=0.003 oligomer mass   0.7%  Xn=1.00 | equilibrium ceiling Xn=4.1 (mass>=12: 17%)
+c=   5M a_w=2e-03 pHx1 dH=13.5: after 15h p=0.007 oligomer mass   1.3%  Xn=1.01 | equilibrium ceiling Xn=5.6 (mass>=12: 34%)
+c=   5M a_w=2e-03 pHx6 dH= 6.9: after 15h p=0.020 oligomer mass   3.9%  Xn=1.02 | equilibrium ceiling Xn=4.1 (mass>=12: 17%)
+c=   5M a_w=2e-03 pHx6 dH=13.5: after 15h p=0.039 oligomer mass   7.6%  Xn=1.04 | equilibrium ceiling Xn=5.6 (mass>=12: 34%)
+c=   5M a_w=1e-02 pHx1 dH= 6.9: after 15h p=0.003 oligomer mass   0.7%  Xn=1.00 | equilibrium ceiling Xn=2.2 (mass>=12: 1%)
+c=   5M a_w=1e-02 pHx1 dH=13.5: after 15h p=0.007 oligomer mass   1.3%  Xn=1.01 | equilibrium ceiling Xn=2.8 (mass>=12: 4%)
+c=   5M a_w=1e-02 pHx6 dH= 6.9: after 15h p=0.020 oligomer mass   3.9%  Xn=1.02 | equilibrium ceiling Xn=2.2 (mass>=12: 1%)
+c=   5M a_w=1e-02 pHx6 dH=13.5: after 15h p=0.038 oligomer mass   7.5%  Xn=1.04 | equilibrium ceiling Xn=2.8 (mass>=12: 4%)
+c=  20M a_w=2e-03 pHx1 dH= 6.9: after 15h p=0.013 oligomer mass   2.6%  Xn=1.01 | equilibrium ceiling Xn=7.7 (mass>=12: 53%)
+c=  20M a_w=2e-03 pHx1 dH=13.5: after 15h p=0.026 oligomer mass   5.1%  Xn=1.03 | equilibrium ceiling Xn=10.7 (mass>=12: 69%)
+c=  20M a_w=2e-03 pHx6 dH= 6.9: after 15h p=0.074 oligomer mass  14.3%  Xn=1.08 | equilibrium ceiling Xn=7.7 (mass>=12: 53%)
+c=  20M a_w=2e-03 pHx6 dH=13.5: after 15h p=0.138 oligomer mass  25.7%  Xn=1.16 | equilibrium ceiling Xn=10.7 (mass>=12: 69%)
+c=  20M a_w=1e-02 pHx1 dH= 6.9: after 15h p=0.013 oligomer mass   2.6%  Xn=1.01 | equilibrium ceiling Xn=3.8 (mass>=12: 13%)
+c=  20M a_w=1e-02 pHx1 dH=13.5: after 15h p=0.026 oligomer mass   5.1%  Xn=1.03 | equilibrium ceiling Xn=5.1 (mass>=12: 28%)
+c=  20M a_w=1e-02 pHx6 dH= 6.9: after 15h p=0.074 oligomer mass  14.2%  Xn=1.08 | equilibrium ceiling Xn=3.8 (mass>=12: 13%)
+c=  20M a_w=1e-02 pHx6 dH=13.5: after 15h p=0.138 oligomer mass  25.6%  Xn=1.16 | equilibrium ceiling Xn=5.1 (mass>=12: 28%)
+
+=== B. Forsythe 2015: Gly alone, 4 cycles of 18 h dry at 85 C (pH ~3) ===
+observed: no peptide detected by MS
+c=   5M pHx1: p after 72 h dry = 4.28e-04  -> ~0.09% of Gly in dimers
+c=   5M pHx6: p after 72 h dry = 2.56e-03  -> ~0.51% of Gly in dimers
+c=  20M pHx1: p after 72 h dry = 1.71e-03  -> ~0.34% of Gly in dimers
+c=  20M pHx6: p after 72 h dry = 1.02e-02  -> ~2.02% of Gly in dimers
+
+=== C. Imai 1999: 0.1 M Gly in liquid water, 225 C (Gly alone) ===
+observed: Gly2, Gly3 (+DKP); no Gly4.  With Cu2+, pH 2.5, 250 C: Gly4 and Gly6
+T=225 dH= 6.9: equilibrium mass fraction Gly2 1.5e-03, Gly3 1.8e-06, Gly4 1.8e-09, Gly6 1.6e-15
+T=250 dH= 6.9: equilibrium mass fraction Gly2 1.7e-03, Gly3 2.1e-06, Gly4 2.3e-09, Gly6 2.4e-15
+T=225 dH=13.5: equilibrium mass fraction Gly2 4.4e-03, Gly3 1.5e-05, Gly4 4.4e-08, Gly6 3.3e-13
+T=250 dH=13.5: equilibrium mass fraction Gly2 5.2e-03, Gly3 2.0e-05, Gly4 7.0e-08, Gly6 7.1e-13
+
+=== D. CDI-activated amino acids in solution, one addition (NTRS 19970022298) ===
+If the model is right, the fitted theta at 0.1 M should be 5x the one at 0.02 M (theta = k_a c0/k_w).
+thr=1e-03 Glu : theta    7.08 ->   44.67  ratio   6.3 (expect 5) | oligomer yield pred  87%/ 98%  obs 50%/90%
+thr=1e-03 Asp : theta    3.16 ->   15.85  ratio   5.0 (expect 5) | oligomer yield pred  74%/ 94%  obs 30%/75%
+thr=1e-03 pSer: theta    0.56 ->    5.01  ratio   8.9 (expect 5) | oligomer yield pred  35%/ 82%  obs 50%/90%
+thr=1e-04 Glu : theta    3.98 ->   28.18  ratio   7.1 (expect 5) | oligomer yield pred  78%/ 96%  obs 50%/90%
+thr=1e-04 Asp : theta    1.78 ->   10.00  ratio   5.6 (expect 5) | oligomer yield pred  62%/ 90%  obs 30%/75%
+thr=1e-04 pSer: theta    0.28 ->    2.82  ratio  10.0 (expect 5) | oligomer yield pred  21%/ 72%  obs 50%/90%
+
+one-shot: number-average length of chains vs theta
+  theta=    1: Xn=1.37, longest at 1e-3: 5
+  theta=   10: Xn=2.79, longest at 1e-3: 11
+  theta=  100: Xn=7.59, longest at 1e-3: 24
+  theta= 1000: Xn=22.87, longest at 1e-3: 58

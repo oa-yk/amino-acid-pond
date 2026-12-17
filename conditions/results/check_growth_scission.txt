@@ -1,0 +1,6 @@
+g/h=    2  simulated mean    2.00  theory    2.00
+g/h=   20  simulated mean    5.00  theory    5.00
+g/h=   90  simulated mean   10.00  theory   10.00
+g/h=  380  simulated mean   20.00  theory   20.00
+g/h= 2450  simulated mean   50.00  theory   50.00
+start at 300-mers, g/h=90: simulated mean 10.00 (theory 10.0)

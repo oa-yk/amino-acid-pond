@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>アミノ酸がつながる池</title>
+<meta name="claude:search" content="アミノ酸を色つきの粒として水中で動かし、水の量・温度・pH・塩と銅・粘土・火山ガス・雷などの環境を操作すると、粒がつながって鎖になったり切れたり輪になったりする様子が見られる対話型シミュレーションです。鎖の長さの分布や平均長を理論値と並べたグラフ、鋳型による写しが増える設定もあります。生命の起源、ペプチド形成、化学進化の模型。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f5,#0a1719);--ink:light-dark(#0d2429,#e2eeec);--mute:light-dark(#4b6267,#9db3b1);--line:light-dark(#cfdcda,#21393d);--card:light-dark(#ffffff,#10262a);--teal:#0b3c46;--teal2:#11505c;--on:#e8f3f1;--onm:#a9c9c6;--acc:#ff6a4d;--pink:#ff6fae}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{padding:26px 0 18px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:0 0 8px;font-weight:700}
+header p{margin:0;max-width:62em;color:var(--mute)}
+.stage{background:var(--teal);color:var(--on);padding:16px 0 18px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+canvas{display:block;width:100%}
+#pond{border-radius:10px;background:#14262b;touch-action:pan-y}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--onm);margin:8px 2px 0}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.key .bd{border-radius:2px;height:4px;width:18px;vertical-align:3px}
+.reads{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.reads div{background:var(--teal2);border-radius:8px;padding:8px 10px}
+.reads small{display:block;color:var(--onm);font-size:13px;line-height:1.3}
+.reads b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.reads .hi b{color:#ffb19f}
+aside{background:var(--teal2);border-radius:10px;padding:12px 14px}
+aside h2{font-size:15px;margin:10px 0 6px;color:var(--onm);font-weight:500}
+aside h2:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:14px;color:var(--on);background:#0b3c46;border:1px solid #2c6d78;border-radius:999px;padding:9px 13px;min-height:40px;cursor:pointer}
+button:hover{border-color:#7fb9be}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1b0a05;font-weight:700}
+button:focus-visible,input:focus-visible{outline:2px solid #ffd24a;outline-offset:2px}
+.row{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 10px;align-items:center;margin:6px 0}
+.row label{font-size:14px}
+.row output{grid-column:2;font-size:13px;color:var(--onm);margin-top:-6px}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.tg{display:flex;flex-wrap:wrap;gap:6px}
+.act{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.act button{flex:1 1 auto}
+#bolt{background:#ffd24a;color:#1d1600;border-color:#ffd24a;font-weight:700}
+.note{font-size:13px;color:var(--onm);margin:6px 0 0}
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin:22px auto 6px}
+@media(max-width:760px){.charts{grid-template-columns:minmax(0,1fr)}}
+.charts section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.charts h3{margin:0 0 6px;font-size:17px}
+.charts p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+#reps{margin:16px auto 0}
+#reps h3{font-size:17px;margin:0 0 6px}
+#replist{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--mute)}
+.seq{display:inline-flex;gap:2px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--ink)}
+.seq i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.about{margin:26px auto 40px}
+.about h2{font-size:24px;margin:0 0 8px}
+.about h3{font-size:17px;margin:18px 0 4px}
+.about p,.about li{max-width:70ch}
+.about ul{padding-left:1.2em;margin:4px 0}
+.tag{font-size:12px;border-radius:4px;padding:1px 6px;margin-right:6px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.up{background:var(--teal);color:var(--on);padding:18px 0 22px;margin-bottom:14px}
+.up h2{font-size:clamp(20px,2.6vw,26px);margin:0 0 6px;line-height:1.3}
+.up .lead{margin:0 0 12px;max-width:70ch;color:var(--onm)}
+#upc{border-radius:10px;background:#1d3b55}
+.rank{margin-top:16px;background:var(--teal2);border-radius:10px;padding:12px 14px}
+.rank h3,.find h3{font-size:17px;margin:0 0 8px}
+.bar{display:grid;grid-template-columns:12em minmax(0,1fr) 15em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.bt{background:rgba(255,255,255,.08);border-radius:4px;height:14px;overflow:hidden}.bt i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.bv{color:var(--onm);font-variant-numeric:tabular-nums}
+@media(max-width:700px){.bar{grid-template-columns:minmax(0,1fr)}.bv{margin-top:-2px}}
+.note2{font-size:13px;color:var(--onm);margin:8px 0 0}
+.find{margin-top:16px}.find ol{padding-left:1.4em;margin:0}.find li{margin:4px 0;max-width:75ch}.find p{max-width:75ch}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<h1>アミノ酸がつながる池</h1>
+<p>粒1つがアミノ酸1個です。つまみで環境を変えると、粒がつながって鎖になり、切れ、輪になって外れる様子がその場で見えます。時間は実際の何万倍以上にも縮めてあり、合わせてあるのは反応どうしの速さの比だけです。</p>
+</header>
+<section class="up" aria-labelledby="up-h">
+<div class="wrap">
+<h2 id="up-h">上流から池まで: 雷と火山でできた材料を流して、乾く場所へ運ぶ</h2>
+<p class="lead">左の火山と空の雷でアミノ酸とつなぐ材料ができ、川が池へ運び、池が乾いたり濡れたりします。数字は粒を動かさずに式で出しています(実験で測られた速さと、置いた値)。下の「この条件で下の池を動かす」で、粒の池に同じ条件を渡せます。</p>
+<div class="lab">
+<div>
+<canvas id="upc" aria-label="火山と雷から川を通って池へ材料が流れる図"></canvas>
+<div class="reads" id="ureads">
+<div><small>川の水のアミノ酸</small><b id="u-cin">—</b></div>
+<div><small>池で濃くなった分</small><b id="u-cp">—</b></div>
+<div><small>乾いた膜の厚さ</small><b id="u-cov">—</b></div>
+<div><small>乾いた膜の水の活量</small><b id="u-aw">—</b></div>
+<div><small>輪になる速さ÷つながる速さ</small><b id="u-ring">—</b></div>
+<div><small>平衡まで近づく時間</small><b id="u-tr">—</b></div>
+<div><small>溶けた硫化カルボニル</small><b id="u-A">—</b></div>
+<div class="hi"><small>式で出した平均の長さ</small><b id="u-N">—</b></div>
+</div>
+</div>
+<aside id="uaside">
+<h2>空と火山</h2>
+<div class="row"><label for="u-L">雷の回数</label><input id="u-L" type="range" min="-2" max="4" step="0.1"><output id="uo-L"></output></div>
+<div class="row"><label for="u-G">火山ガス</label><input id="u-G" type="range" min="0" max="100" step="1"><output id="uo-G"></output></div>
+<h2>流れ</h2>
+<div class="row"><label for="u-tau">入れ替わり</label><input id="u-tau" type="range" min="-1.38" max="3.56" step="0.02"><output id="uo-tau"></output></div>
+<h2>池</h2>
+<div class="tg"><button id="ub-wet" aria-pressed="false">乾湿のくり返し</button><button id="ub-salt" aria-pressed="false">塩と銅</button><button id="ub-clay" aria-pressed="false">粘土</button></div>
+<div class="row"><label for="u-T">乾く時の温度</label><input id="u-T" type="range" min="25" max="150" step="1"><output id="uo-T"></output></div>
+<div class="row"><label for="u-Tw">濡れた時の温度</label><input id="u-Tw" type="range" min="25" max="100" step="1"><output id="uo-Tw"></output></div>
+<div class="row"><label for="u-td">乾いている時間</label><input id="u-td" type="range" min="0" max="2.86" step="0.02"><output id="uo-td"></output></div>
+<div class="row"><label for="u-ph">pH</label><input id="u-ph" type="range" min="7" max="10" step="0.1"><output id="uo-ph"></output></div>
+<div class="act"><button id="u-best">一番伸びる組み合わせ</button><button id="u-plain">ただの池</button><button id="u-send">この条件で下の池を動かす</button></div>
+</aside>
+</div>
+<div class="rank">
+<h3>いまの条件から、つまみを1つだけ端から端まで動かすと、平均の長さは何倍変わるか</h3>
+<div id="ubars"></div>
+<p class="note2">ただの池から始めると、どれを1つ動かしてもほぼ1倍です。効くのは組み合わせたときだけです。「一番伸びる組み合わせ」を押すと、それぞれの重みが見えます。</p>
+</div>
+<div class="find">
+<h3>式から出た答え</h3>
+<ol>
+<li><b>乾かすこと:</b> 水の中では、1 Mの濃さでも切れる方がつながるより約400倍起きやすく、何を足しても鎖は伸びません。他の全部は、乾くことが前提です。</li>
+<li><b>乾く時の熱:</b> 熱い膜ほど水が抜け(130℃で水の活量0.003)、反応も速くなります。水の中で温めても伸びず、切れる方が速まるだけです。</li>
+<li><b>アルカリ(pH10付近):</b> 130℃の乾いた膜で、中性では端の2個が輪になって外れる方が、つながるより約70倍速く、材料が輪に取られます。pH10では逆転して、つながる方が約17倍速くなります。</li>
+<li><b>ゆっくりした流れ:</b> 平衡に近づくには130℃・pH10の乾いた膜でも約20日かかるので、水が数日で入れ替わると、伸びる前に流されます。</li>
+<li><b>濡れる時に冷えること:</b> 熱いまま濡れると、乾いている間につながった分が濡れている間に切れます。雨や冷たい水で濡れる場所が有利です。</li>
+<li><b>雷の量:</b> 乾いた膜がアミノ酸1層ぶんより薄い間だけ効きます。厚くなれば、量を増やしても長さは変わりません。</li>
+<li><b>塩と銅・粘土:</b> 速さだけを変え、行き着く長さは変えません。乾いている時間が短すぎる時だけ少し効きます。</li>
+<li><b>火山ガス(硫化カルボニル):</b> 水に溶ける量が、鎖を10個にのばすのに要る量(約0.5 M)の数千分の1以下で、ほぼ効きません。</li>
+</ol>
+<p><b>写しを増やす条件は、鎖を伸ばす条件と逆向きです。</b> 粒の池で試すと、写しはエネルギーの入った断片(活性化した断片)がないと増えず、増えても断片の補給の速さで頭打ちになり、濃いとランダムなつながりが材料を食ってしまいます。鎖は乾いて濃い場所で伸び、写しは濡れて薄くエネルギーの入る場所で増えるので、両方が要るなら、乾きと湿りが交互に来る流れのある場所が候補になります。これは式からの見立てで、確かめた結果ではありません。</p>
+</div>
+</div>
+</section>
+<div class="stage">
+<div class="wrap lab">
+<div>
+<canvas id="pond" aria-label="アミノ酸の粒が動く池の画面"></canvas>
+<div class="key">
+<span><i style="background:#eef3f1"></i>グリシン</span><span><i style="background:#5fd3b8"></i>アラニン</span><span><i style="background:#ff7b5a"></i>アスパラギン酸</span><span><i style="background:#ffd24a"></i>グルタミン酸</span>
+<span><i style="background:none;border:2px solid #fff7b0"></i>活性化した端</span><span><i class="bd" style="background:#ff6fae"></i>鋳型で写した鎖</span><span><i style="background:#7d8b8f"></i>輪になって外れた2個組</span>
+</div>
+<div class="reads">
+<div><small>状態</small><b id="r-state">—</b></div>
+<div><small>濃さ(粒の量)</small><b id="r-c">—</b></div>
+<div><small>水の活量</small><b id="r-aw">—</b></div>
+<div><small>つながる勢い Λ</small><b id="r-lam">—</b></div>
+<div class="hi"><small>模型の平均長</small><b id="r-xn">—</b></div>
+<div><small>理論の平均長(平衡)</small><b id="r-th">—</b></div>
+<div><small>最長の鎖</small><b id="r-mx">—</b></div>
+<div><small>輪になって外れた数</small><b id="r-ring">—</b></div>
+<div><small>写しの本数</small><b id="r-cp">—</b></div>
+<div><small>結合1本が切れる半減期</small><b id="r-hl">—</b></div>
+<div><small>経過した実時間</small><b id="r-clock">—</b></div>
+<div><small>画面の1秒は実時間で</small><b id="r-rate">—</b></div>
+</div>
+</div>
+<aside>
+<h2>場面</h2>
+<div class="chips" id="presets"></div>
+<h2>環境</h2>
+<div class="row"><label for="i-water">水の量</label><input id="i-water" type="range" min="0" max="100" step="1"><output id="o-water"></output></div>
+<div class="row"><label for="i-T">温度</label><input id="i-T" type="range" min="-20" max="250" step="1"><output id="o-T"></output></div>
+<div class="row"><label for="i-c0">粒の濃さ</label><input id="i-c0" type="range" min="-3" max="0" step="0.05"><output id="o-c0"></output></div>
+<div class="row"><label for="i-gas">火山ガス</label><input id="i-gas" type="range" min="0" max="100" step="1"><output id="o-gas"></output></div>
+<div class="tg">
+<button id="b-ph" aria-pressed="false">アルカリ(pH10)</button>
+<button id="b-salt" aria-pressed="false">塩と銅</button>
+<button id="b-clay" aria-pressed="false">粘土の面</button>
+<button id="b-vent" aria-pressed="false">熱水の噴き出し口</button>
+</div>
+<h2>くり返しと出入り</h2>
+<div class="tg">
+<button id="b-wetdry" aria-pressed="false">乾湿のくり返し</button>
+<button id="b-freeze" aria-pressed="false">凍結と融解</button>
+<button id="b-flow" aria-pressed="false">水の出入り</button>
+</div>
+<h2>連鎖(鋳型)</h2>
+<div class="row"><label for="i-tf">鋳型の強さ</label><input id="i-tf" type="range" min="0" max="3" step="0.05"><output id="o-tf"></output></div>
+<div class="tg"><button id="b-phys" aria-pressed="true">鋳型は切る向きも速める</button></div>
+<p class="note">同じ並びの鎖が近くにあると、その並びになるつながり方だけが速くなります。</p>
+<div class="row"><label for="i-speed">画面の速さ</label><input id="i-speed" type="range" min="1" max="30" step="1"><output id="o-speed"></output></div>
+<div class="act">
+<button id="bolt">雷を落とす</button>
+<button id="pause" aria-pressed="false">一時停止</button>
+<button id="restart">最初から</button>
+</div>
+</aside>
+</div>
+</div>
+<div class="wrap charts">
+<section>
+<h3>鎖の長さごとの粒の割合</h3>
+<canvas id="hist" height="170" aria-label="鎖の長さの分布"></canvas>
+<p>棒は、その長さの鎖に入っている粒の割合です。右端は21個以上をまとめています。</p>
+</section>
+<section>
+<h3>平均の長さの移り変わり</h3>
+<canvas id="ts" height="170" aria-label="平均長の時間変化"></canvas>
+<p>点線は平衡の式から出した平均長です。火山ガス、噴き出し口、断片の補給があるときは平衡ではないので出しません。</p>
+</section>
+</div>
+<div class="wrap" id="reps">
+<h3>増えている並び</h3>
+<div id="replist">まだありません。</div>
+</div>
+<div class="wrap about">
+<h2>この模型で本当のことと、置いたこと</h2>
+<p>画面の粒の動きは本物の分子運動ではありません。つながる・切れる・輪になる・活性化する反応の速さを実験値から計算し、そのうち一番速いものが画面で見える速さになるよう時間を縮めています。反応どうしの比は保たれるので、どの条件で何が勝つかは実験の値に従います。粒が混ざる速さは見やすさで決めていて、実際は反応よりずっと速く混ざります。</p>
+<h3>実験の値を使ったところ</h3>
+<ul>
+<li><span class="tag">実測</span>結合が水で切れる速さ: 25℃で半減期約400年、100℃で約5.5週(Radzicka と Wolfenden 1996)。この2点から温度による変わり方(活性化エネルギー約102 kJ/mol)を出しています。</li>
+<li><span class="tag">実測</span>pH10では切れる速さが中性の6倍(95℃、Sun ら 2020)。</li>
+<li><span class="tag">実測</span>つながる反応の平衡定数 2.5×10⁻³ /M(グリシン2個、25℃、Kitadai 2014)。温度による変わり方は同じ表から出した ΔH 約10 kJ/mol(7〜13.5の中間)を一定と置いています。</li>
+<li><span class="tag">当てはめ</span>活性化したアミノ酸が鎖とつながる速さと、水で壊れる速さの比 300 /M。活性化剤CDIの溶液実験(NASA 1997)に合わせた値で、火山ガス(硫化カルボニル)でできる活性体を測った値ではありません。</li>
+</ul>
+<h3>置いた値</h3>
+<ul>
+<li>乾いた膜の濃さ 20 M、空気の湿り気 20%(乾いた膜の水の活量はここから温度で決まり、130℃で約0.003)。</li>
+<li>輪になって外れる反応(端の2個が輪になる)の速さ: 中性では切れる速さの10倍、pH10では0.05倍。中性で速くpH10でほぼ止まるという傾向だけが実測で、数値は置いています。</li>
+<li>塩と銅: つながる向きと切れる向きを同じだけ30倍速めます。触媒なので行き着く長さは変わりません。今井ら(1999)は銅を入れた熱水で6量体を見ていますが、平衡の計算ではそこまで説明できていません。</li>
+<li>火山ガスで端が活性化する速さ(最大で1分に1回)と、その活性体が水で壊れる速さ(半減期約12分)。</li>
+<li>粘土は粒を表面に集めて動きを遅くするだけです。表面での反応の速さは入れていません。</li>
+<li>凍ると、残った水に粒が濃縮します(凝固点の下がり方から計算)。氷と接する水の活量は温度から計算しています。</li>
+<li>水の出入り: 1時間で中身が入れ替わる速さで流れ出し、出た分だけ新しい材料が入ります。</li>
+</ul>
+<h3>鋳型(連鎖)の仕組み</h3>
+<p>鎖の並びが近くの長い鎖の一部と同じなら、その鎖に沿って寄せられ、次に来るべき粒が引き寄せられ、正しい並びになるつながり方だけが「鋳型の強さ」倍に速まります。写しはまた鋳型になります。ペプチドが自分の写しを作る例として、断片2つを鋳型の上でつなぐLee ら(1996)の実験があり、「鋳型で写す」の場面はこの形にしています。</p>
+<p>「鋳型は切る向きも速める」をオンにすると、触媒として正しく逆向きも速めます。このとき水と熱だけでは写しは増えません。増えるのは、活性化した材料(火山ガスや活性化した断片)というエネルギーの供給があるときだけです。オフは物理的にありえない設定で、比べるために残しています。</p>
+<p>1粒ずつ写す形は、ランダムなつながりが材料を先に使い切るので、鋳型を強くしても写しはほとんど増えませんでした。断片をつなぐ形でも、写しは材料の補給の速さで頭打ちになります。</p>
+<h3>上流の部分の数字</h3>
+<ul>
+<li><span class="tag">実測に近い推定</span>雷が使うエネルギー: 地球全体で年に約10¹⁸ J(Chyba と Sagan 1991)。</li>
+<li><span class="tag">実測</span>放電でできるシアン化水素: 1ジュールあたり10〜200 nmol(メタンと窒素の混ざった空気、同論文の表)。二酸化炭素と窒素の空気では少なく、炭酸カルシウムで中和すると2〜15倍、酸化を止めると数百倍まで回収が増えます(Cleaves ら 2008)。</li>
+<li><span class="tag">実測</span>火山ガスの硫化カルボニルを溶かしたフェニルアラニン水で、2日で約7%が2個組になります(Leman ら 2004)。</li>
+<li><span class="tag">実測</span>トリメタリン酸と乾燥: 70〜95℃、pH約9.5、24〜48時間で8個まで。95℃では約5割が長い方へ移りました(PMC5745563 の実験)。この式には入れていません。</li>
+<li><span class="tag">置いた</span>雷1倍のときの川のアミノ酸 1×10⁻⁸ M。上の10¹⁸ Jとシアン化水素の収率を雨1 m/年で割ると約2×10⁻⁷ Mのシアン化水素になり、その数%がアミノ酸になるとした値です。火山の噴煙の雷のそばでは何桁も濃くなりえます。</li>
+<li><span class="tag">置いた</span>池の深さ1 m、蒸発1日5 mm(濡れている間の濃縮は最大10倍)、濡れている時間12時間、アミノ酸1層ぶん 1×10⁻⁵ mol/m²。膜がこれより薄いと、乾いた膜の濃さ20 Mをその割合で下げています。</li>
+<li><span class="tag">置いた</span>硫化カルボニルの水への溶けやすさ 0.024 M/気圧、火口近くの分圧を最大10⁻³気圧。活性化して鎖になる計算は、下の池と同じ比 300 /M(CDIに当てはめた値)を使っています。</li>
+<li><span class="tag">置いた</span>pH7と10の間は、切れる速さと輪になる速さを対数で直線につないでいます。測られているのは7と10だけです。</li>
+<li>入れていないもの: 紫外線と硫化水素でできる経路、熱水の噴き出し口でのアミノ酸合成、鉱物の表面での反応、アミノ酸が川の途中で壊れたり吸着したりすること、リン酸による活性化(上の実測を参照)。速さの測られた値が手元に揃わなかったためです。</li>
+<li>式と粒の池の違い: 式は粒が完全に混ざると置くので、pH10で乾かした130℃では式が約7個、粒の池は3〜4個と、式の方が長めに出ます。下の池に渡す時、濡れた時の温度は乾く時と同じになり、雷の量は粒の濃さの下限(0.001 M)より薄い分を切り上げます。火山ガスは、溶けた硫化カルボニルが0.5 Mのときを100%として渡します。</li>
+</ul>
+<h3>計算と合わないところ</h3>
+<ul>
+<li>平衡の理論線は「どの結合も同じように切れ、同じようにつながる」と置いた式 Xn=(1+√(1+4Λ))/2、Λ=K·c/a_w です。輪になって外れる反応はこの線に入っていないので、輪が増えると模型は線より下に来ます。</li>
+<li>粒が均一に混ざらないぶん、模型の平均長は理論線より2割ほど低めに出ます。</li>
+<li>乾湿の実験(Rodriguez-Garcia ら 2015)では15時間で粒の約半分がつながりましたが、溶液の速さから外挿するこの模型では、130℃で乾かしても粒の半分がつながるのに約3日かかり、15時間では2割前後です。乾いた状態の反応の中身はこの模型にありません。</li>
+<li>並び方の偏り、左右の型(L体)、折りたたまれて働くかどうかは扱っていません。</li>
+</ul>
+</div>
+<script>
+{
+const UPC=(()=>{
+const Rg=8.314,KH25=Math.log(2)/(400*365.25*86400),KH100=Math.log(2)/(5.5*7*86400);
+const EA=Rg*Math.log(KH100/KH25)/(1/298.15-1/373.15),K25=2.51e-3,DH=10.2e3;
+const kh=T=>KH25*Math.exp(-EA/Rg*(1/(T+273.15)-1/298.15));
+const Keq=T=>K25*Math.exp(-DH/Rg*(1/(T+273.15)-1/298.15));
+const psat=T=>3.17*Math.exp(40660/Rg*(1/298.15-1/(T+273.15)));
+// set values (置いた)
+const C1=1e-8,EVAP=0.005,DEPTH=1,MONO=1e-5,CFILM=20,RH=0.2,TW=12*3600,CLAYX=10,CAT=30,HCOS=0.024,PCOS=1e-3,KAW=300;
+const xn=l=>(1+Math.sqrt(1+4*l))/2;
+function calc(p){
+  const day=86400,tau=p.tau*day,td=p.td*3600;
+  const F=1/(1-Math.min(0.9,EVAP*p.tau/DEPTH));
+  const cin=C1*p.L,cp=cin*F,cw=cp*(p.clay?CLAYX:1);
+  const G=cp*1000*DEPTH,cov=Math.min(1,G/MONO),cd=CFILM*cov;
+  const aw=Math.min(0.95,Math.max(1e-3,RH*psat(25)/psat(p.T)));
+  const f=(p.ph-7)/3,phs=Math.pow(6,f),R=10*Math.pow(0.005,f),cat=p.salt?CAT:1;
+  const k=kh(p.T)*cat*phs,K=Keq(p.T);
+  const lamD=K*cd/aw,lamW=K*cw;
+  let Nd=1,t2=Infinity,frac=0;
+  if(p.wet&&cd>0){
+    const pe=1-1/xn(lamD),tauR=1/(k*(2*K*cd*(1-pe)+aw)),kw=kh(Math.min(p.Tw,100))*cat*phs;
+    const n=Math.max(1,Math.min(5000,Math.floor(tau/(td+TW))));let q=0;
+    const a=Math.exp(-td/tauR),b=Math.exp(-kw*TW);
+    for(let i=0;i<n;i++){q=pe+(q-pe)*a;if(i<n-1)q*=b}
+    const j=phs*K*cd;Nd=1+(1/(1-q)-1)*j/(j+R);frac=q/pe;t2=tauR;
+  }
+  const A=HCOS*PCOS*(p.G/100)*F,Na=Math.max(1,0.72*Math.sqrt(KAW*A));
+  const Nw=xn(lamW);
+  return{N:Math.max(Nd,Na,Nw),Nd,Na,Nw,cin,cp,cov,cd,aw,lamD,A,F,tauR:t2,frac,hl:Math.log(2)/(kh(p.T)*cat*phs),ringRatio:R/(phs*K*cd||1e-30)};
+}
+const LEVERS=[
+ {k:'wet',name:'乾かすかどうか',ll:'乾かさない',hl:'乾かす',lo:false,hi:true},
+ {k:'T',name:'乾かす場所の温度',ll:'低い',hl:'高い',lo:25,hi:150},
+ {k:'ph',name:'pH(中性→アルカリ)',ll:'中性',hl:'アルカリ',lo:7,hi:10},
+ {k:'td',name:'1回に乾いている時間',ll:'短い',hl:'長い',lo:1,hi:720},
+ {k:'Tw',name:'濡れている間の温度',ll:'熱い',hl:'冷たい',lo:100,hi:25},
+ {k:'tau',name:'流れの速さ',ll:'遅い',hl:'速い',lo:3650,hi:1/24},
+ {k:'L',name:'雷の回数(原料の量)',ll:'少ない',hl:'多い',lo:0.01,hi:1e4},
+ {k:'G',name:'火山ガス(つなぐ材料)',ll:'なし',hl:'多い',lo:0,hi:100},
+ {k:'salt',name:'塩と銅',ll:'なし',hl:'あり',lo:false,hi:true},
+ {k:'clay',name:'粘土',ll:'なし',hl:'あり',lo:false,hi:true}];
+function rank(p){return LEVERS.map(l=>{const a=calc({...p,[l.k]:l.lo}).N,b=calc({...p,[l.k]:l.hi}).N;return{...l,a,b,eff:Math.log10(Math.max(a,b)/Math.min(a,b)),better:b>=a?'hi':'lo'}}).sort((x,y)=>y.eff-x.eff)}
+return{calc,rank,LEVERS,kh,Keq};
+})();
+
+const SIM=(()=>{
+const W=900,H=540,SKY=26,D=9,RC=11,REP=8,PM=0.003;let RT=220,RR=90,KP=0.12;
+const Rg=8.314;
+const KH25=Math.log(2)/(400*365.25*86400);
+const KH100=Math.log(2)/(5.5*7*86400);
+const EA=Rg*Math.log(KH100/KH25)/(1/298.15-1/373.15);
+const K25=2.51e-3,DH=10.2e3;
+const kh=T=>KH25*Math.exp(-EA/Rg*(1/(T+273.15)-1/298.15));
+const Keq=T=>K25*Math.exp(-DH/Rg*(1/(T+273.15)-1/298.15));
+const psat=T=>3.17*Math.exp(40660/Rg*(1/298.15-1/(T+273.15)));
+const RH=0.2,CFILM=20,CAT=30,KA=0.3,KW=1e-3,KACT=1/60,KWF=1e-5,THOT=225;
+const PHS={7:1,10:8.4/1.4},PHD={7:10,10:0.05};
+const TY=['G','A','D','E'];
+const st={T:130,water:100,ph:10,salt:false,clay:false,vent:false,gas:0,tf:1,phys:true,speed:8,wetdry:true,freeze:false,flow:false,flowRate:1/3600,feed:false,c0:0.1};
+let chains=[],flat=[],uid=0,clock=0,ETA=0.5,nRingMade=0,nTmpl=0,flash=0,boltX=0;
+const CS=12,GX=Math.ceil(W/CS),GY=Math.ceil(H/CS);
+const gh=new Int32Array(GX*GY),gn=new Int32Array(6000);
+const gs=()=>(Math.random()+Math.random()+Math.random()-1.5)*2;
+function cellXY(b){return[Math.min(GX-1,Math.max(0,b.x/CS|0)),Math.min(GY-1,Math.max(0,b.y/CS|0))]}
+function grid(list){gh.fill(-1);for(let i=0;i<list.length;i++){const[cx,cy]=cellXY(list[i]);const k=cy*GX+cx;gn[i]=gh[k];gh[k]=i}}
+function near(b,list,cb){const[cx,cy]=cellXY(b);for(let y=cy-1;y<=cy+1;y++){if(y<0||y>=GY)continue;for(let x=cx-1;x<=cx+1;x++){if(x<0||x>=GX)continue;let j=gh[y*GX+x];while(j>=0){cb(list[j],j);j=gn[j]}}}}
+function mk(b){return{id:++uid,b,act:false,ring:false,tmpl:false,seq:null,gone:false,done:false,tg:null,cp:null,to:0}}
+function seqOf(c){if(c.seq===null)c.seq=c.b.map(x=>TY[x.t]).join('');return c.seq}
+function rtype(w){const r=Math.random();let a=0;for(let i=0;i<4;i++){a+=w[i];if(r<a)return i}return 0}
+function reindex(){flat=[];for(const c of chains)for(let i=0;i<c.b.length;i++){const b=c.b[i];b.c=c;b.i=i;flat.push(b)}}
+function alive(){let M=0,n=0;for(const c of chains)if(!c.ring){M+=c.b.length;n++}return[M,n]}
+let topNow=SKY;
+function env(){
+  let[M]=alive();M=Math.max(M,1);
+  const cb=st.c0*M/300,wsat=Math.min(1,cb/3);
+  let L=1,c,aw,Af,film=false,ice=0,state;
+  if(st.water>=40){const t=(100-st.water)/60;L=Math.exp(Math.log(wsat)*t);c=cb/L;aw=1/(1+0.018*c);Af=Math.max(0.2,L);state=L>0.5?'池':'濃い液'}
+  else{const t=(40-st.water)/40;const ad=Math.min(0.95,Math.max(1e-3,RH*psat(25)/psat(st.T)));c=3*Math.pow(CFILM/3,t);aw=0.95*Math.pow(ad/0.95,t);Af=0.2;film=true;state=aw>0.3?'湿った膜':'乾いた膜'}
+  if(!film&&st.T<0){const cl=Math.min(3,-st.T/1.86);if(cl>c){ice=1-c/cl;Af=Math.max(0.2,Af*(1-ice));c=cl}aw=Math.min(aw,Math.exp(-0.00969*-st.T));state='氷の間の水'}
+  const top=H-(H-SKY)*Af,area=W*(H-top),kap=ETA*Math.PI*RC*RC/area;
+  const cat=st.salt?CAT:1,phs=PHS[st.ph],vent=st.vent&&!film;
+  const rate=T=>{const k=kh(T)*cat*phs;return{kS:k*aw,kF:k*Keq(T)*c/(kap*M),kA:KA*c/(kap*M),kD:(st.dkpOff?1e-30:PHD[st.ph])*kh(T)*cat,kO:k*aw,kAc:st.gas/100*KACT,kW:KW}};
+  const actOn=st.gas>0||(st.feed&&st.flow)||chains.some(x=>x.act);const fastAct=st.gas>0||chains.some(x=>x.act&&!x.slow);
+  const zs=[rate(st.T)];if(vent)zs.push(rate(THOT));
+  const Fc=Math.min(Math.max(st.tf,1),1000);
+  let dt=Infinity;
+  for(const z of zs){dt=Math.min(dt,PM/z.kS,PM/z.kD,0.9/(z.kF*Fc));if(actOn){if(z.kAc>0)dt=Math.min(dt,0.01/z.kAc);if(fastAct)dt=Math.min(dt,0.01/z.kW);dt=Math.min(dt,0.01/KWF,0.9/(z.kA*Fc))}}
+  if(st.flow)dt=Math.min(dt,3e-4/st.flowRate);
+  const pr=z=>({s:z.kS*dt,pf:z.kF*dt,pa:z.kA*dt,dkp:z.kD*dt,op:z.kO*dt,ac:z.kAc*dt,de:z.kW*dt,deF:KWF*dt});
+  const bulk=pr(zs[0]),hot=vent?pr(zs[1]):bulk;
+  const lam=Keq(st.T)*c/aw;
+  return{fl:st.flow?st.flowRate*dt:0,M,c,aw,Af,film,ice,state,top,area,kap,dt,bulk,hot,vent,lam,xth:(1+Math.sqrt(1+4*lam))/2,hl:Math.log(2)/(kh(st.T)*cat*phs*aw),
+    zone:b=>vent&&Math.abs(b.x-W/2)<50?hot:bulk};
+}
+function place(e,n,w,yTop){for(let i=0;i<n;i++){const y0=yTop??e.top;chains.push(mk([{x:8+Math.random()*(W-16),y:y0+6+Math.random()*(H-y0-12),t:rtype(w)}]))}}
+const W0=[.4,.3,.15,.15];
+function frag(e,str,act){const x0=10+Math.random()*(W-60),y0=(e.top+8)+Math.random()*(H-e.top-16);const c=mk(str.split('').map((ch,i)=>({x:x0+i*D,y:y0,t:TY.indexOf(ch)})));c.act=act;c.slow=act;chains.push(c)}
+function reset(seed,fr){motif=seed||'';chains=[];uid=0;clock=0;nRingMade=0;nTmpl=0;const e=env();topNow=e.top;
+  if(fr){const h=seed.length>>1;for(let i=0;i<36;i++){frag(e,seed.slice(0,h),true);frag(e,seed.slice(h),false)}}else place(e,300,W0);
+  if(seed){for(let k=0;k<(fr?2:3);k++){const x0=120+Math.random()*(W-300),y0=topNow+40+Math.random()*(H-topNow-80);chains.push(mk(seed.split('').map((ch,i)=>({x:x0+i*D,y:y0,t:TY.indexOf(ch)}))))}}
+  reindex()}
+let sub=0;
+function assign(){for(const c of chains){c.tg=null;c.cp=null}if(st.tf<=1)return;
+  const temps=chains.filter(c=>!c.ring&&c.b.length>=4);
+  const cs=chains.filter(c=>!c.ring).sort((a,b)=>b.b.length-a.b.length);
+  for(const A of cs){if(A.cp)continue;const s=seqOf(A),n=s.length,m=A.b[n-1];let best=null,bo=0,bd=RT*RT;
+    for(const T of temps){if(T===A||T.cp||T.tg||T.b.length<=n)continue;const ts=seqOf(T);const o=n===1?(ts[0]===s?0:-1):ts.indexOf(s);if(o<0||o+n>=ts.length)continue;
+      const q=T.b[o+n];const d=(q.x-m.x)**2+(q.y-m.y)**2;if(d<bd){best=T;bo=o;bd=d}}
+    if(best){A.tg=best;A.to=bo;best.cp=A}}}
+function nrm(T,i){const a=T.b[Math.max(0,i-1)],b=T.b[Math.min(T.b.length-1,i+1)];let dx=b.x-a.x,dy=b.y-a.y;const d=Math.hypot(dx,dy)||1;return[-dy/d*10,dx/d*10]}
+function pull(){if(st.tf<=1)return;const kp=KP*Math.min(1,Math.log10(st.tf)/2);
+  for(const A of chains){const T=A.tg;if(!T)continue;if(T.gone||T.ring||A.gone||A.to+A.b.length>T.b.length){A.tg=null;continue}const n=A.b.length,o=A.to;
+    for(let i=0;i<n;i++){const[nx,ny]=nrm(T,o+i),p=A.b[i],q=T.b[o+i];p.x+=(q.x+nx-p.x)*kp;p.y+=(q.y+ny-p.y)*kp}
+    if(o+n<T.b.length){const[nx,ny]=nrm(T,o+n),q=T.b[o+n],tx=q.x+nx,ty=q.y+ny,ts=seqOf(T);
+      for(const M of chains){const L=M.b.length;if(L>4||M.ring||M.tg||M===A||M===T||o+n+L>ts.length)continue;const b=M.b[0];if(L===1?b.t!==q.t:ts.substr(o+n,L)!==seqOf(M))continue;const d2=(b.x-tx)**2+(b.y-ty)**2;if(d2<RR*RR){b.x+=(tx-b.x)*kp*1.5;b.y+=(ty-b.y)*kp*1.5}}}}}
+function move(e){if(sub++%10===0)assign();
+  topNow=e.top;const sig=1.15*Math.sqrt((Math.max(st.T,-20)+273)/298),cx=W/2;
+  for(const b of flat){let m=1;if(st.clay&&b.y>H-16)m=.25;b.x+=gs()*sig*m;b.y+=gs()*sig*m;
+    if(st.clay&&b.y>H-110)b.y+=.22;
+    if(e.vent){const dx=b.x-cx,sg=dx>0?1:-1;if(Math.abs(dx)<42)b.y-=1.3;else if(b.y<e.top+50)b.x+=sg*.6;else if(b.y>H-50)b.x-=sg*.6;else b.y+=.35}}
+  pull();
+  for(let it=0;it<3;it++)for(const c of chains){const a=c.b;for(let i=1;i<a.length;i++){const p=a[i-1],q=a[i];let dx=q.x-p.x,dy=q.y-p.y;const d=Math.hypot(dx,dy)||.01,k=(d-D)/d*.5;dx*=k;dy*=k;p.x+=dx;p.y+=dy;q.x-=dx;q.y-=dy}}
+  grid(flat);
+  for(let i=0;i<flat.length;i++){const b=flat[i];near(b,flat,(o,j)=>{if(j<=i)return;if(o.c===b.c&&Math.abs(o.i-b.i)===1)return;let dx=o.x-b.x,dy=o.y-b.y;const d2=dx*dx+dy*dy;if(d2>=REP*REP||d2===0)return;const d=Math.sqrt(d2),k=(REP-d)/d*.5;dx*=k;dy*=k;b.x-=dx;b.y-=dy;o.x+=dx;o.y+=dy})}
+  for(const b of flat){if(b.x<4)b.x=4;if(b.x>W-4)b.x=W-4;if(b.y<e.top+4)b.y=e.top+4;if(b.y>H-4)b.y=H-4}
+}
+function react(e){
+  for(const c of chains)c.done=false;
+  const ends=[];for(const c of chains)if(!c.ring)ends.push(c.b[0]);
+  grid(ends);
+  const F=Math.max(1,st.tf);let contacts=0;
+  for(const A of chains){if(A.ring||A.done||A.gone)continue;const ce=A.b[A.b.length-1],z=e.zone(ce);const cand=[];
+    near(ce,ends,f=>{const B=f.c;if(B===A||B.done||B.gone||B.ring)return;if((f.x-ce.x)**2+(f.y-ce.y)**2>RC*RC)return;cand.push(B)});
+    for(const B of cand){contacts++;const base=A.act?z.pa:z.pf,r=Math.random();let ok=r<base,tm=false;
+      if(!ok&&F>1&&A.tg&&r<Math.min(1,base*F)&&seqOf(A.tg).substr(A.to,A.b.length+B.b.length)===seqOf(A)+seqOf(B)){ok=true;tm=true}
+      if(ok){if(B.cp&&B.cp.tg===B)B.cp.tg=null;A.b=A.b.concat(B.b);A.act=B.act;A.slow=B.slow;A.seq=null;A.tmpl=tm;if(tm)nTmpl++;A.done=true;B.gone=true;break}}}
+  const L=chains.length;
+  for(let k=0;k<L;k++){const A=chains[k];if(A.gone||A.ring)continue;const n=A.b.length;if(n<2)continue;let tc=null;
+    for(let i=0;i<n-1;i++){const z=e.zone(A.b[i]),r=Math.random();let cut=r<z.s;
+      if(!cut&&st.phys&&F>1&&A.tg&&r<Math.min(1,z.s*F))cut=true
+      if(cut){A.tg=null;const C=mk(A.b.slice(i+1));C.act=A.act;C.slow=A.slow;A.act=false;A.b=A.b.slice(0,i+1);A.seq=null;A.tmpl=false;chains.push(C);break}}}
+  const L2=chains.length;
+  for(let k=0;k<L2;k++){const A=chains[k];if(A.gone)continue;const z=e.zone(A.b[0]);
+    if(A.ring){if(Math.random()<z.op)A.ring=false;continue}
+    if(A.b.length>=2&&Math.random()<z.dkp){nRingMade++;if(A.b.length===2){A.ring=true;A.act=false;A.tmpl=false}else{const R=mk(A.b.slice(0,2));R.ring=true;chains.push(R);A.b=A.b.slice(2);A.seq=null;A.tmpl=false}continue}
+    if(!A.act){if(z.ac>0&&Math.random()<z.ac){A.act=true;A.slow=false}}else if(Math.random()<(A.slow?z.deF:z.de))A.act=false}
+  chains=chains.filter(c=>!c.gone&&c.b.length>0);
+  reindex();return contacts;
+}
+function calibrate(){const keep=st.water;st.water=100;chains=[];const e=env();place(e,300,W0);reindex();let tot=0,stp=0;const e2={...e,vent:false};
+  const saveT=st.T;
+  for(let s=0;s<60;s++){move(e2);if(s<10)continue;grid(flat);let cnt=0;for(const b of flat)near(b,flat,o=>{if(o!==b&&(o.x-b.x)**2+(o.y-b.y)**2<=RC*RC)cnt++});tot+=cnt;stp++}
+  const n=flat.length,expct=n*(n-1)*Math.PI*RC*RC/e.area;ETA=tot/stp/expct;st.water=keep;st.T=saveT;return ETA}
+function flow(e){if(!st.flow)return;for(const c of chains)if(Math.random()<e.fl)c.gone=true;chains=chains.filter(c=>!c.gone);let u=0;for(const c of chains)u+=c.b.length;
+  if(st.feed&&motif){const h=motif.length>>1;if(u<300-motif.length){frag(e,motif.slice(0,h),true);frag(e,motif.slice(h),false)}}
+  else if(u<300){const k=Math.min(300-u,3);for(let i=0;i<k;i++)chains.push(mk([{x:8+Math.random()*(W-16),y:e.top+6+Math.random()*30,t:rtype(W0)}]))}}
+function step(e){move(e);react(e);flow(e);reindex();clock+=e.dt}
+function lightning(e){if(flat.length>1400)return;boltX=60+Math.random()*(W-120);flash=1;place(e,40,[.5,.3,.1,.1],e.top);reindex()}
+let motif='';function setMotif(m){motif=m}
+function stats(){let mot=0;const hist=new Array(22).fill(0);let M=0,n=0,mx=0,rings=0,tmpl=0;const seqs=new Map();
+  for(const c of chains){if(c.ring){rings++;continue}const L=c.b.length;M+=L;n++;mx=Math.max(mx,L);hist[Math.min(L,21)]+=L;if(c.tmpl)tmpl++;if(motif&&seqOf(c)===motif)mot++;
+    if(L>=4){const s=seqOf(c);const o=seqs.get(s)||{n:0,t:0};o.n++;if(c.tmpl)o.t++;seqs.set(s,o)}}
+  const reps=[...seqs].filter(([s,o])=>o.n>=2&&o.t>=1).sort((a,b)=>b[1].n-a[1].n||b[0].length-a[0].length);
+  return{xn:M/Math.max(n,1),mx,n,M,rings,tmpl,hist,reps,mot}}
+return{tune(a,b,c){RT=a;RR=b;KP=c},W,H,SKY,D,st,env,reset,step,move,react,calibrate,lightning,stats,TY,kh,Keq,
+  get chains(){return chains},get clock(){return clock},set clock(v){clock=v},get nRingMade(){return nRingMade},get nTmpl(){return nTmpl},
+  get flash(){return flash},set flash(v){flash=v},get boltX(){return boltX},get ETA(){return ETA}};
+})();
+
+{
+const S=SIM,st=S.st,W=S.W,H=S.H,$=id=>document.getElementById(id);
+const COL=['#eef3f1','#5fd3b8','#ff7b5a','#ffd24a'];
+const BASE={T:25,water:100,ph:7,salt:false,clay:false,vent:false,gas:0,tf:1,phys:true,wetdry:false,freeze:false,flow:false,feed:false,c0:0.1};
+const PRESETS=[
+ {id:'pond',name:'池のまま(25℃)',set:{}},
+ {id:'dry7',name:'乾かす(130℃・中性)',set:{T:130,water:0}},
+ {id:'wd',name:'乾湿のくり返し(130℃・pH10)',set:{T:130,ph:10,wetdry:true}},
+ {id:'vent',name:'熱水の噴き出し口',set:{T:5,vent:true}},
+ {id:'ft',name:'凍結と融解',set:{T:-10,freeze:true}},
+ {id:'gas',name:'火山ガスと粘土',set:{gas:60,clay:true}},
+ {id:'rep',name:'鋳型で写す(断片をつなぐ)',set:{ph:10,tf:1000,flow:true,feed:true,c0:0.003},seed:'GADEAGDE',frag:true}];
+let cur=PRESETS[2],running=true,last=null,frame=0,series=[],wdT=0,wdH=0,ftT=20,ftH=0;
+const icePts=Array.from({length:70},()=>[Math.random(),Math.random(),6+Math.random()*10,Math.random()*6]);
+const saltPts=Array.from({length:160},()=>[Math.random(),Math.random()]);
+const cv=$('pond'),ctx=cv.getContext('2d');
+const pre=$('presets');
+pre.innerHTML=PRESETS.map(p=>`<button data-p="${p.id}" aria-pressed="false">${p.name}</button>`).join('');
+function fmtN(x){if(!isFinite(x))return'—';if(x>=1000)return Math.round(x).toLocaleString('ja-JP');if(x>=1)return String(Number(x.toPrecision(3)));if(x>=0.01)return String(Number(x.toPrecision(2)));
+  const ex=Math.floor(Math.log10(x)),m=x/10**ex,sup='⁰¹²³⁴⁵⁶⁷⁸⁹';return m.toFixed(1)+'×10⁻'+String(-ex).split('').map(d=>sup[d]).join('')}
+function fmtT(s){if(!isFinite(s))return'—';const y=s/31557600,p=v=>Number(v.toPrecision(2)).toLocaleString('ja-JP');
+  if(s<60)return p(s)+'秒';if(s<3600)return p(s/60)+'分';if(s<86400)return p(s/3600)+'時間';if(y<1)return p(s/86400)+'日';if(y<1e4)return p(y)+'年';if(y<1e8)return p(y/1e4)+'万年';if(y<1e12)return p(y/1e8)+'億年';return'1兆年以上'}
+function sync(){
+  $('i-water').value=st.water;$('i-T').value=st.T;$('i-c0').value=Math.log10(st.c0);$('i-gas').value=st.gas;$('i-tf').value=Math.log10(st.tf);$('i-speed').value=st.speed;
+  $('o-water').textContent=st.water+'%';$('o-T').textContent=Math.round(st.T)+'℃'+(st.T>100&&st.water>=40?'(圧力をかけた水)':'');
+  $('o-c0').textContent=fmtN(st.c0)+' M(水が満ちたとき)';$('o-gas').textContent=st.gas?st.gas+'%':'なし';
+  $('o-tf').textContent=st.tf<=1.001?'なし':Math.round(st.tf)+'倍';$('o-speed').textContent='1こまに'+st.speed+'回';
+  const pr={'b-ph':st.ph===10,'b-salt':st.salt,'b-clay':st.clay,'b-vent':st.vent,'b-wetdry':st.wetdry,'b-freeze':st.freeze,'b-flow':st.flow,'b-phys':st.phys,'pause':!running};
+  for(const k in pr)$(k).setAttribute('aria-pressed',pr[k]);
+  for(const b of pre.querySelectorAll('button'))b.setAttribute('aria-pressed',cur&&b.dataset.p===cur.id);
+}
+function apply(p){cur=p;Object.assign(st,BASE,p.set);wdT=0;wdH=0;ftT=-15;ftH=0;S.reset(p.seed,p.frag);series=[];last=S.env();sync();stats()}
+pre.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;apply(PRESETS.find(p=>p.id===b.dataset.p))});
+const sl={'i-water':v=>{st.water=+v;st.wetdry=false},'i-T':v=>{st.T=+v;st.freeze=false},'i-c0':v=>{st.c0=10**+v},'i-gas':v=>{st.gas=+v},'i-tf':v=>{st.tf=10**+v},'i-speed':v=>{st.speed=+v}};
+for(const id in sl)$(id).addEventListener('input',ev=>{sl[id](ev.target.value);if(id!=='i-speed')cur=null;sync()});
+const tg={'b-ph':()=>st.ph=st.ph===10?7:10,'b-salt':()=>st.salt=!st.salt,'b-clay':()=>st.clay=!st.clay,'b-vent':()=>st.vent=!st.vent,'b-wetdry':()=>{st.wetdry=!st.wetdry;wdT=st.water>50?0:100;wdH=0},'b-freeze':()=>{st.freeze=!st.freeze;ftT=st.T>0?-15:20;ftH=0},'b-flow':()=>st.flow=!st.flow,'b-phys':()=>st.phys=!st.phys};
+for(const id in tg)$(id).addEventListener('click',()=>{tg[id]();cur=null;sync()});
+$('bolt').addEventListener('click',()=>{S.lightning(last||S.env())});
+$('pause').addEventListener('click',()=>{running=!running;sync()});
+$('restart').addEventListener('click',()=>{const k={...st};S.reset(cur?cur.seed:undefined,cur?cur.frag:false);Object.assign(st,k);series=[];last=S.env();stats()});
+function autos(){
+  if(st.wetdry){if(Math.abs(st.water-wdT)<0.6){st.water=wdT;if(++wdH>300){wdT=100-wdT;wdH=0}}else st.water+=st.water<wdT?0.6:-0.6;st.water=Math.round(st.water*10)/10}
+  if(st.freeze){if(Math.abs(st.T-ftT)<0.3){st.T=ftT;if(++ftH>300){ftT=ftT<0?20:-15;ftH=0}}else st.T+=st.T<ftT?0.3:-0.3}
+  if(st.wetdry||st.freeze){$('i-water').value=st.water;$('o-water').textContent=Math.round(st.water)+'%';$('i-T').value=st.T;$('o-T').textContent=Math.round(st.T)+'℃'}
+}
+const eqOK=()=>!(st.gas>0||last&&last.vent||st.feed);
+function stats(){const s=S.stats(),e=last;if(!e)return;
+  const set=(id,v)=>{$(id).textContent=v};
+  set('r-state',e.state+'・'+Math.round(st.T)+'℃');set('r-c',fmtN(e.c)+' M');set('r-aw',fmtN(e.aw));set('r-lam',fmtN(e.lam));
+  set('r-xn',s.xn.toFixed(2));set('r-th',eqOK()?e.xth.toFixed(2):'当てはまらない');set('r-mx',s.mx+'個');set('r-ring',s.rings+'組');
+  set('r-cp',cur&&cur.seed&&cur.frag?s.mot+'本':s.tmpl+'本');set('r-hl',fmtT(e.hl));set('r-clock',fmtT(S.clock));set('r-rate',fmtT(e.dt*st.speed*60));
+  series.push({xn:s.xn,th:eqOK()?e.xth:null,mx:s.mx,cp:cur&&cur.frag?s.mot:s.tmpl});if(series.length>300)series.shift();
+  drawHist(s.hist,s.M);drawTS();
+  const rl=$('replist');
+  if(cur&&cur.frag){rl.innerHTML=`<span class="seq">${dots(cur.seed)}</span><span>この並びの鎖が ${s.mot} 本あります(最初は2本)。</span>`}
+  else if(s.reps.length){rl.innerHTML=s.reps.slice(0,4).map(([q,o])=>`<span class="seq">${dots(q)}&nbsp;×${o.n}</span>`).join('')}
+  else rl.textContent=st.tf>1?'鋳型で写された同じ並びの鎖は、まだ2本以上ありません。':'鋳型の強さを上げると、写された並びがここに出ます。';
+}
+function dots(q){return q.split('').map(ch=>`<i style="background:${COL[S.TY.indexOf(ch)]}"></i>`).join('')}
+function cssv(n){return getComputedStyle(document.body).getPropertyValue(n).trim()}
+function inkCol(){return getComputedStyle(document.body).color}
+function prep(c,h){const w=c.clientWidth,d=devicePixelRatio||1;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return[x,w]}
+function drawHist(hist,M){const c=$('hist'),h=170,[x,w]=prep(c,h);const ink=inkCol(),pl=34,pb=22,pw=w-pl-6,ph=h-pb-8;
+  let mx=0.25;for(let i=1;i<22;i++)mx=Math.max(mx,hist[i]/M);mx=Math.ceil(mx*4)/4;
+  x.font='12px "Zen Kaku Gothic New",sans-serif';x.fillStyle=ink;x.strokeStyle=ink;x.globalAlpha=.18;
+  for(let k=0;k<=4;k++){const y=8+ph-ph*k/4;x.beginPath();x.moveTo(pl,y);x.lineTo(pl+pw,y);x.stroke()}x.globalAlpha=.7;
+  for(let k=0;k<=4;k+=2){const y=8+ph-ph*k/4;x.fillText(Math.round(mx*k/4*100)+'%',0,y+4)}
+  const bw=pw/21;for(let i=1;i<22;i++){const v=hist[i]/M,bh=ph*v/mx;x.globalAlpha=1;x.fillStyle=i===1?'#8fa9ab':'#ff6a4d';x.fillRect(pl+(i-1)*bw+1,8+ph-bh,bw-2,bh)}
+  x.fillStyle=ink;x.globalAlpha=.7;for(const i of[1,5,10,15,20])x.fillText(String(i),pl+(i-1)*bw+bw/2-4,h-6);x.fillText('21+',pl+20*bw-2,h-6);x.globalAlpha=1}
+function drawTS(){const c=$('ts'),h=170,[x,w]=prep(c,h);const ink=inkCol(),pl=34,pr=74,pb=10,pw=w-pl-pr,ph=h-pb-10;
+  let mx=4;for(const p of series)mx=Math.max(mx,p.xn,p.th||0,p.mx,p.cp);mx=Math.ceil(mx/5)*5;
+  x.font='12px "Zen Kaku Gothic New",sans-serif';x.strokeStyle=ink;x.fillStyle=ink;x.globalAlpha=.18;
+  for(let k=0;k<=4;k++){const y=10+ph-ph*k/4;x.beginPath();x.moveTo(pl,y);x.lineTo(pl+pw,y);x.stroke()}x.globalAlpha=.7;for(let k=0;k<=4;k+=2)x.fillText(String(mx*k/4),0,10+ph-ph*k/4+4);x.globalAlpha=1;
+  const n=Math.max(series.length,2),X=i=>pl+pw*i/(300-1)*(n<300?1:1),Y=v=>10+ph-ph*v/mx;
+  const line=(key,col,wd,dash,lab)=>{x.strokeStyle=col;x.lineWidth=wd;x.setLineDash(dash);x.beginPath();let on=false,lx=0,ly=0;
+    series.forEach((p,i)=>{const v=p[key];if(v==null){on=false;return}const px=X(i),py=Y(v);if(on)x.lineTo(px,py);else x.moveTo(px,py);on=true;lx=px;ly=py});x.stroke();x.setLineDash([]);
+    if(series.length&&series[series.length-1][key]!=null){x.fillStyle=col;x.fillText(lab,lx+6,ly+4)}};
+  line('mx','#3fa7a8',1.5,[],'最長');line('th',ink,1.5,[5,4],'理論');if(series.some(p=>p.cp>0))line('cp','#ff6fae',2,[],'写し');line('xn','#ff6a4d',2.5,[],'平均')}
+function size(){const w=cv.clientWidth,d=devicePixelRatio||1;cv.width=Math.round(w*d);cv.height=Math.round(w*H/W*d);cv.style.height=(w*H/W)+'px'}
+const ro=new ResizeObserver(()=>{size();if(last)stats()});ro.observe(cv);
+function mix(a,b,t){const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=p(a),B=p(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`}
+function draw(){const e=last;if(!e)return;const sc=cv.width/W;ctx.setTransform(sc,0,0,sc,0,0);
+  ctx.fillStyle='#132429';ctx.fillRect(0,0,W,H);
+  const top=e.top,g=ctx.createLinearGradient(0,top,0,H);
+  if(e.film){const d=Math.min(1,Math.max(0,Math.log(e.aw/0.95)/Math.log(0.003/0.95)));g.addColorStop(0,mix('#3d6f6b','#b39a6a',d));g.addColorStop(1,mix('#21474a','#6f5a3a',d))}
+  else{g.addColorStop(0,'#1b7d85');g.addColorStop(1,'#0a3843')}
+  ctx.fillStyle=g;ctx.fillRect(0,top,W,H-top);
+  if(st.T>40){ctx.fillStyle=`rgba(255,96,48,${Math.min(.22,(st.T-40)/900)})`;ctx.fillRect(0,top,W,H-top)}
+  if(e.film){ctx.fillStyle='rgba(255,255,255,.35)';for(const[a,b]of saltPts)ctx.fillRect(a*W,top+b*(H-top),1.6,1.6)}
+  if(st.salt){ctx.fillStyle='rgba(120,220,255,.55)';for(const[a,b]of saltPts.slice(0,60))ctx.fillRect(a*W+3,top+b*(H-top),2,2)}
+  if(e.ice>0||(!e.film&&st.T<0)){const n=Math.round(icePts.length*Math.min(1,Math.max(e.ice,(-st.T)/15)));ctx.strokeStyle='rgba(230,248,255,.7)';ctx.fillStyle='rgba(220,244,255,.22)';
+    for(const[a,b,r,ro2]of icePts.slice(0,n)){const cx=a*W,cy=top+b*(H-top);ctx.beginPath();for(let k=0;k<6;k++){const an=ro2+k*Math.PI/3;ctx.lineTo(cx+r*Math.cos(an),cy+r*Math.sin(an))}ctx.closePath();ctx.fill();ctx.stroke()}}
+  ctx.strokeStyle='rgba(210,245,245,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,top);ctx.lineTo(W,top);ctx.stroke();
+  if(st.clay){ctx.fillStyle='#9a6a42';ctx.fillRect(0,H-14,W,14);ctx.strokeStyle='rgba(60,35,15,.5)';ctx.lineWidth=1;for(let x=0;x<W;x+=14){ctx.beginPath();ctx.moveTo(x,H-14);ctx.lineTo(x+8,H);ctx.stroke()}}
+  if(e.vent){const vg=ctx.createLinearGradient(W/2-50,0,W/2+50,0);vg.addColorStop(0,'rgba(255,120,40,0)');vg.addColorStop(.5,'rgba(255,120,40,.32)');vg.addColorStop(1,'rgba(255,120,40,0)');ctx.fillStyle=vg;ctx.fillRect(W/2-50,top,100,H-top);
+    ctx.fillStyle='#2b1f1a';ctx.beginPath();ctx.moveTo(W/2-34,H);ctx.lineTo(W/2-12,H-34);ctx.lineTo(W/2+12,H-34);ctx.lineTo(W/2+34,H);ctx.fill()}
+  const ch=S.chains;
+  ctx.strokeStyle='rgba(255,111,174,.35)';ctx.lineWidth=1;ctx.setLineDash([2,3]);
+  for(const c of ch){const T=c.tg;if(!T||T.gone)continue;const o=c.to||0;for(let i=0;i<c.b.length&&o+i<T.b.length;i++){ctx.beginPath();ctx.moveTo(c.b[i].x,c.b[i].y);ctx.lineTo(T.b[o+i].x,T.b[o+i].y);ctx.stroke()}}
+  ctx.setLineDash([]);ctx.lineCap='round';
+  for(const c of ch){if(c.b.length<2)continue;ctx.strokeStyle=c.ring?'#7d8b8f':c.tmpl?'#ff6fae':'rgba(232,245,243,.62)';ctx.lineWidth=c.tmpl?4:3;ctx.beginPath();ctx.moveTo(c.b[0].x,c.b[0].y);for(let i=1;i<c.b.length;i++)ctx.lineTo(c.b[i].x,c.b[i].y);ctx.stroke();
+    if(c.ring){const a=c.b[0],b=c.b[1];ctx.strokeStyle='#9aa9ad';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc((a.x+b.x)/2,(a.y+b.y)/2,8.5,0,7);ctx.stroke()}}
+  for(const c of ch){for(const b of c.b){ctx.fillStyle=c.ring?'#7d8b8f':COL[b.t];ctx.beginPath();ctx.arc(b.x,b.y,4,0,7);ctx.fill()}
+    if(c.act&&!c.ring){const b=c.b[c.b.length-1];ctx.strokeStyle='#fff7b0';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,7,0,7);ctx.stroke()}}
+  if(S.flash>0){ctx.fillStyle=`rgba(255,250,220,${S.flash*.35})`;ctx.fillRect(0,0,W,H);ctx.strokeStyle=`rgba(255,240,150,${S.flash})`;ctx.lineWidth=3;ctx.beginPath();let x=S.boltX,y=0;ctx.moveTo(x,y);while(y<top){y+=22;x+=(Math.random()-.5)*36;ctx.lineTo(x,y)}ctx.stroke();S.flash=Math.max(0,S.flash-.04)}
+  ctx.font='15px "Zen Kaku Gothic New",sans-serif';ctx.fillStyle='rgba(235,248,246,.9)';ctx.fillText(e.state+'  '+Math.round(st.T)+'℃'+(st.ph===10?'  pH10':'  中性'),12,Math.max(top+20,20));
+  ctx.font='13px "Zen Kaku Gothic New",sans-serif';
+  if(st.clay){ctx.fillStyle='#f3dcc0';ctx.fillText('粘土',W-44,H-20)}
+  if(e.vent){ctx.fillStyle='#ffc9a8';ctx.fillText('噴き出し口 225℃',W/2+40,H-12)}
+}
+function loop(){if(running){autos();for(let s=0;s<st.speed;s++){last=S.env();S.step(last)}last=S.env();if(++frame%6===0)stats()}draw();requestAnimationFrame(loop)}
+window.SENDPOND=o=>{cur=null;Object.assign(st,BASE,o);wdT=st.wetdry?0:100;wdH=0;ftT=-15;ftH=0;if(st.wetdry)st.water=100;S.reset();series=[];last=S.env();sync();stats()};
+S.calibrate();size();apply(cur);requestAnimationFrame(loop);
+}
+
+{
+const U=UPC,$=id=>document.getElementById(id);
+const P={L:1,G:0,tau:30,T:25,Tw:25,td:12,wet:false,ph:7,salt:false,clay:false};
+const BEST={L:1,G:0,tau:365,T:130,Tw:25,td:12,wet:true,ph:10,salt:false,clay:false};
+const PLAIN={L:1,G:0,tau:30,T:25,Tw:25,td:12,wet:false,ph:7,salt:false,clay:false};
+const sup='⁰¹²³⁴⁵⁶⁷⁸⁹⁻';
+function sci(x){if(x>=0.01&&x<1000)return String(Number(x.toPrecision(2)));const e=Math.floor(Math.log10(x)),m=x/10**e;return m.toFixed(1)+'×10'+String(e).split('').map(d=>d==='-'?'⁻':sup[d]).join('')}
+function dur(h){if(h<1)return Math.round(h*60)+'分';if(h<48)return Number(h.toPrecision(2))+'時間';const d=h/24;if(d<365)return Number(d.toPrecision(2))+'日';const y=d/365;return y<1e4?Number(y.toPrecision(2))+'年':'1万年以上'}
+const SL={'u-L':[v=>P.L=10**v,()=>Math.log10(P.L),()=>'×'+sci(P.L)+(P.L===1?'(地球の平均)':'')],
+ 'u-G':[v=>P.G=+v,()=>P.G,()=>P.G?P.G+'%(火口の近くで100%)':'なし'],
+ 'u-tau':[v=>P.tau=10**v,()=>Math.log10(P.tau),()=>dur(P.tau*24)+'で池の水が入れ替わる'],
+ 'u-T':[v=>P.T=+v,()=>P.T,()=>P.T+'℃'],'u-Tw':[v=>P.Tw=+v,()=>P.Tw,()=>P.Tw+'℃'],
+ 'u-td':[v=>P.td=10**v,()=>Math.log10(P.td),()=>'1回に'+dur(P.td)+'(濡れるのは12時間)'],
+ 'u-ph':[v=>P.ph=+v,()=>P.ph,()=>'pH '+P.ph.toFixed(1)]};
+function sync(){for(const id in SL){$(id).value=SL[id][1]();$(id.replace('u-','uo-')).textContent=SL[id][2]()}
+  $('ub-wet').setAttribute('aria-pressed',P.wet);$('ub-salt').setAttribute('aria-pressed',P.salt);$('ub-clay').setAttribute('aria-pressed',P.clay);
+  const dis=!P.wet;for(const id of['u-T','u-Tw','u-td'])$(id).closest('.row').style.opacity=dis?.45:1;
+  out()}
+let R=null;
+function out(){R=U.calc(P);const s=(id,v)=>{$(id).textContent=v};
+  s('u-cin',sci(R.cin)+' M');s('u-cp',sci(R.cp)+' M');
+  s('u-cov',P.wet?(R.cov>=1?'1層以上':sci(R.cov)+'層'):'乾かない');
+  s('u-aw',P.wet?sci(R.aw):'1(水の中)');
+  s('u-ring',P.wet?sci(R.ringRatio)+(R.ringRatio>1?'(輪が勝つ)':'(鎖が勝つ)'):'—');
+  s('u-tr',P.wet?dur(R.tauR/3600):'—');s('u-A',P.G?sci(R.A)+' M':'なし');s('u-N',R.N.toFixed(2)+'個');
+  bars()}
+function bars(){const r=U.rank(P),mx=Math.max(1,...r.map(x=>x.eff));
+  $('ubars').innerHTML=r.map(l=>{const f=10**l.eff,w=Math.max(0.6,l.eff/mx*100),end=l.better==='hi'?l.hi:l.lo;
+    const lab=l.better==='hi'?l.hl:l.ll;
+    const tx=f<1.05?'ほぼ変わらない':'×'+Number(f.toPrecision(2))+'(「'+lab+'」が長い)';
+    return`<div class="bar"><span class="bn">${l.name}</span><span class="bt"><i style="width:${w}%"></i></span><span class="bv">${tx}</span></div>`}).join('')}
+for(const id in SL)$(id).addEventListener('input',e=>{SL[id][0](e.target.value);sync()});
+$('ub-wet').addEventListener('click',()=>{P.wet=!P.wet;sync()});$('ub-salt').addEventListener('click',()=>{P.salt=!P.salt;sync()});$('ub-clay').addEventListener('click',()=>{P.clay=!P.clay;sync()});
+$('u-best').addEventListener('click',()=>{Object.assign(P,BEST);sync()});$('u-plain').addEventListener('click',()=>{Object.assign(P,PLAIN);sync()});
+$('u-send').addEventListener('click',()=>{if(typeof window.SENDPOND==='function')window.SENDPOND({T:P.wet?P.T:25,ph:P.ph>=8.5?10:7,wetdry:P.wet,salt:P.salt,clay:P.clay,gas:Math.round(100*Math.min(1,R.A/0.5)),c0:Math.min(1,Math.max(1e-3,R.cp))});
+  const t=document.querySelector('.stage');if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+// drawing
+const cv=$('upc'),cx=cv.getContext('2d'),UW=900,UH=300;let tk=0,bolt=0,bx=0,lvl=1,dir=-1;
+const pts=Array.from({length:90},()=>({u:Math.random(),o:(Math.random()-.5)*10,k:Math.random()<.5?0:1}));
+const riv=u=>{const x=170+u*600,y=150+Math.sin(u*5)*18+u*60;return[x,y]};
+function size(){const w=cv.clientWidth,d=devicePixelRatio||1;cv.width=Math.round(w*d);cv.height=Math.round(w*UH/UW*d);cv.style.height=(w*UH/UW)+'px'}
+new ResizeObserver(size).observe(cv);
+function draw(){const sc=cv.width/UW;cx.setTransform(sc,0,0,sc,0,0);tk++;
+  const sky=cx.createLinearGradient(0,0,0,UH);sky.addColorStop(0,'#1d3b55');sky.addColorStop(1,'#2f5c5a');cx.fillStyle=sky;cx.fillRect(0,0,UW,UH);
+  cx.fillStyle='rgba(255,236,170,.5)';cx.beginPath();cx.arc(830,40,18,0,7);cx.fill();
+  cx.fillStyle='rgba(220,230,235,.55)';for(const[x,y,r]of[[300,40,26],[330,34,30],[365,42,24],[560,30,22],[590,26,28]]){cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}
+  const rate=Math.min(0.5,0.02*Math.pow(P.L,0.35));if(Math.random()<rate&&bolt<=0){bolt=1;bx=280+Math.random()*340}
+  if(bolt>0){cx.strokeStyle=`rgba(255,240,150,${bolt})`;cx.lineWidth=2.5;cx.beginPath();let x=bx,y=55;cx.moveTo(x,y);while(y<150){y+=16;x+=(Math.random()-.5)*26;cx.lineTo(x,y)}cx.stroke();bolt-=.08}
+  cx.fillStyle='#3b2c25';cx.beginPath();cx.moveTo(0,260);cx.lineTo(70,110);cx.lineTo(120,110);cx.lineTo(220,260);cx.fill();
+  cx.fillStyle='#ff7a3c';cx.fillRect(78,106,34,6);
+  if(P.G>0){for(let i=0;i<6;i++){const t=(tk*0.6+i*40)%240;cx.fillStyle=`rgba(230,220,150,${(1-t/240)*P.G/160})`;cx.beginPath();cx.arc(95+t*0.5,100-t*0.35,10+t*0.12,0,7);cx.fill()}}
+  cx.fillStyle='#41604a';cx.fillRect(0,250,UW,50);
+  cx.strokeStyle='#2c7f8d';cx.lineWidth=16;cx.lineCap='round';cx.beginPath();for(let u=0;u<=1;u+=0.02){const[x,y]=riv(u);u?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke();
+  if(P.wet){lvl+=dir*0.004;if(lvl<0.05){lvl=0.05;dir=1}if(lvl>1){lvl=1;dir=-1}}else lvl=1;
+  cx.fillStyle='#8a7350';cx.beginPath();cx.ellipse(800,262,92,26,0,0,7);cx.fill();
+  const wg=cx.createLinearGradient(0,240,0,290);wg.addColorStop(0,'#2a97a3');wg.addColorStop(1,'#145a66');cx.fillStyle=wg;cx.beginPath();cx.ellipse(800,262,88*Math.sqrt(lvl),24*Math.sqrt(lvl),0,0,7);cx.fill();
+  if(P.wet&&P.T>60){cx.fillStyle=`rgba(255,110,60,${Math.min(.35,(P.T-60)/250)})`;cx.beginPath();cx.ellipse(800,262,92,26,0,0,7);cx.fill()}
+  const sp=0.0008*Math.pow(30/P.tau,0.3),den=Math.min(90,Math.max(6,30+8*Math.log10(P.L)));
+  for(let i=0;i<pts.length;i++){const p=pts[i];if(p.k===1&&!P.G)continue;if(p.k===0&&i>den)continue;p.u+=sp*(0.8+0.4*((i%5)/5));if(p.u>1)p.u-=1;
+    const[x,y]=riv(p.u);cx.fillStyle=p.k?'#ffd24a':'#eef3f1';cx.beginPath();cx.arc(x,y+p.o*0.8,p.k?2.4:2.8,0,7);cx.fill()}
+  cx.font='13px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='rgba(240,248,246,.92)';
+  cx.fillText('火山ガス',40,92);cx.fillText('雷',bx||420,175);cx.fillText('川',420,215);cx.fillText(P.wet?(lvl<0.3?'池(乾いた膜)':'池(濡れている)'):'池',760,232);cx.fillText('↓ 下の池へ',780,296);
+  cx.fillStyle='rgba(240,248,246,.7)';cx.fillText('白: アミノ酸　黄: つなぐ材料(硫化カルボニル)',12,22);
+  requestAnimationFrame(draw)}
+sync();size();requestAnimationFrame(draw);
+}
+
+}
+</script>
+</body>
+</html>

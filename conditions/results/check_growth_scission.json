@@ -1,0 +1,33 @@
+[
+ {
+  "g_over_h": 2,
+  "L_sim": 2.000000000000001,
+  "L_theory": 2.0
+ },
+ {
+  "g_over_h": 20,
+  "L_sim": 4.999999999999998,
+  "L_theory": 5.0
+ },
+ {
+  "g_over_h": 90,
+  "L_sim": 10.0,
+  "L_theory": 10.0
+ },
+ {
+  "g_over_h": 380,
+  "L_sim": 20.0,
+  "L_theory": 20.0
+ },
+ {
+  "g_over_h": 2450,
+  "L_sim": 50.0,
+  "L_theory": 50.0
+ },
+ {
+  "g_over_h": 90,
+  "start": "300-mers",
+  "L_sim": 10.0,
+  "L_theory": 10.0
+ }
+]
