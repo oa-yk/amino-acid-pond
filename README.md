@@ -1,5 +1,7 @@
 # アミノ酸がつながる池
 
+動くページ: https://oa-yk.github.io/amino-acid-pond/
+
 アミノ酸が水の中でつながって鎖になる反応を、文献の反応速度の値を入れて動かす模型です。乾湿、温度、pH、流れ、雷、塩と銅、粘土、火山ガスといった条件を変えると、鎖の長さが何倍変わるかを見られます。
 
 これは「生命の起源で鎖が伸びた条件を突き止めた」ものではありません。条件を動かしたときに何が効くかを手元で確かめるための道具です。実験と合わない点が3つあり、下に書いています。
@@ -69,6 +71,8 @@
 ---
 
 ## English summary
+
+Interactive page: https://oa-yk.github.io/amino-acid-pond/
 
 An interactive model of amino acids joining into chains in water, driven by literature rate constants. You can change drying, temperature, pH, flow, lightning supply, salt/copper, clay and volcanic gas, and see how much each changes the mean chain length.
 
